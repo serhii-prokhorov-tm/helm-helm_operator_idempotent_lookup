@@ -1,0 +1,1280 @@
+# Default values for Trend Micro Vision One - Container Security.
+# This is a YAML-formatted file.
+
+visionOne:
+  ## bootstrap token to be used with Trend Micro Vision One Container Security
+  ##
+  ## Default value: (none)
+  bootstrapToken:
+  ## endpoint is the url of Trend Micro Vision One Container Security service
+  ## Allows for full endpoint to be provided or the Vision One region (ex: us-1).
+  ##
+  ## Default value: https://api.xdr.trendmicro.com/external/v2/direct/vcs/external/vcs
+  endpoint: https://api.xdr.trendmicro.com/external/v2/direct/vcs/external/vcs
+
+  ## Fields for automated cluster registration only
+  ## Cluster name to be used during automated cluster registration. This takes precedence over clusterNamePrefix
+  ## clusterName must be less than 64 characters
+  ##
+  ## Default value: (none)
+  clusterName:
+  ## Cluster name prefix to be used during automated cluster registration
+  ## clusterNamePrefix must be less than 16 characters
+  ##
+  ## Default value: (none)
+  clusterNamePrefix:
+  ## Policy ID to be used when registering the cluster. Takes precedence over policy-as-code
+  ##
+  ## Default value: (none)
+  policyId:
+  ## Group ID used during automated cluster registration. Defaults to the default cluster group
+  ##
+  ## This is required for automated cluster registration
+  groupId:
+  ## Cluster registration key to be used with Trend Vision One Container Security
+  ##
+  ## Default value: (none)
+  clusterRegistrationKey: false
+
+  exclusion:
+    ## List of namespaces for which events will not be generated.
+    ## This setting helps reduce unnecessary runtime event counts for known privileged components.
+    ##
+    ## Openshift considers the namespaces listed in `osNsPrefixes` as privileged.
+    ## These namespaces are excluded to prevent critical components from being affected by
+    ## admission control policies or mitigation mechanisms.
+    ## Meaning for each prefixes:
+    ##  - openshift: Excludes all namespaces with the openshift prefix
+    ##  - kube: Excludes all namespaces with the kube prefix
+    ##  - default: Excludes default namespace
+    ##  - dedicated-admin: Excludes OpenShift's dedicated admin namespace
+    namespaces:
+    - kube-system
+    osNsPrefixes:
+    - openshift
+    - kube
+    - default
+    - dedicated-admin
+
+  admissionController:
+    enabled: true
+
+    ## validationNamespaceSelector is the namespace selector defined for the validating webhook configuration
+    ##
+    ## For more information about namespace selectors, please see
+    ## https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+    ## https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/#matching-requests-namespaceselector
+    validationNamespaceSelector:
+      matchExpressions:
+      - key: ignoreAdmissionControl
+        operator: DoesNotExist
+
+    ## failurePolicy defines the behavior if an unrecognized error or timeout occurs. Enabling
+    ## this while not tagging kube-system to be ignored can easily cause the cluster to be
+    ## unresponsive.
+    ##
+    ## Default value: Ignore
+    failurePolicy: Ignore
+
+    ## When scannerValidation is enabled, admission-controller validates the user who handle scan jobs for runtime vulnerability scanning feature.
+    ## After enabling this, only default scan-manager service account, kube-system components and usernames in the below trustedScanOperators list can handle scan jobs.
+    ##
+    ## Default value: false
+    scannerValidation: false
+
+    ## Specify the source of the imagePullSecrets (kubernetes.io/dockerconfigjson secrets) that provide the private registry credentials needed for image signature verification deployment rules. 
+    ## 
+    ## Supported values are trendMicroNamespace and customerNamespace
+    ## If source is trendMicroNamespace, ensure that the imagePullSecrets have been created in the trendmicro-system namespace.
+    ##
+    ## Default value if enabled is trendMicroNamespace.
+    readPullSecretsFrom: trendMicroNamespace
+
+    ## List of K8s usernames that admission-controller will let handle scan jobs pods
+    ##
+    ## Default value:
+    ##  - aksService
+    trustedScanOperators:
+    - aksService
+
+    certificate:
+      ## commonName is the common name to use in the default signed certificate.
+      ##
+      ## Default value:
+      commonName:
+
+      ## ipAlternativeNames is a list of IP addresses to include as alternate names.
+      ## in the default signed certificate.
+      ##
+      ## Default value: []
+      ipAlternativeNames: []
+
+      ## dnsAlternativeNames is a list of DNS names to include as alternate names
+      ## in the default signed certificate.
+      ##
+      ## Default value: []
+      dnsAlternativeNames: []
+
+      ## lifetime is the lifetime in days of the default signed certificate.
+      ##
+      ## Default value: 3650
+      lifetime: 3650
+
+    ## webhookTimeoutSeconds defines the timeout used in validating admission webhook.
+    ##
+    ## Default value: 30
+    webhookTimeoutSeconds: 30
+
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+  oversight:
+    enabled: true
+
+    ## syncPeriod is the time interval that how often Trend Micro Vision One Container Security will evaluate
+    ## the running pods.
+    ##
+    ## Default value: 3600s
+    ## Minimum value: 600s
+    ##
+    syncPeriod: 3600s
+
+    ## pageSize is the maximum page size when fetching list of pods.
+    ##
+    ## Default value: 100
+    ## Minimum value: 1
+    ##
+    pageSize: 100
+
+
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+  workloadOperator:
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+  scanManager:
+    ## Maximum number of scan jobs running at once.
+    ##
+    ## Default value: 5
+    ## Maximum value: 100
+    ## Minimum value: 3
+    ##
+    maxJobCount: 5
+    ## activeDeadlineSeconds is the maximum duration a scan job can run before timing out.
+    ##
+    ## Default value: 300
+    ##
+    activeDeadlineSeconds: 300
+
+    ## malwareScanActiveDeadlineSeconds is the maximum duration a malware scan job can run before timing out.
+    ##
+    ## Default value: 3600
+    ##
+    malwareScanActiveDeadlineSeconds: 3600
+
+    ## secretScanActiveDeadlineSeconds is the maximum duration a secret scan job can run before timing out.
+    ##
+    ## Default value: 3600
+    ##
+    secretScanActiveDeadlineSeconds: 3600
+
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+  runtimeSecurity:
+    enabled: false
+    customRules:
+      rulesetTag: customrule
+      configMapName: customrules
+      enabled: false
+      output:
+        json: true
+        splunk:
+          url: https://splunkserver/services/collector/raw
+          headers:
+          - ''
+          hecTokenSecretName: ''
+      ociRepository:
+        # These fields are subject to change
+        enabled: false
+        every: 6h0m0s
+        ruleFiles: []
+        artifactUrls: []
+        basicAuthTokenSecretName: ''
+        registryCredsSecretName: ''
+      params:
+        clusterName: ''
+
+  complianceScan:
+    enabled: true
+    ## activeDeadlineSeconds is the maximum duration a compliance scan job can run before timing out.
+    ##
+    ## Default value: 600
+    ##
+    activeDeadlineSeconds: 600
+
+  vulnerabilityScanning:
+    enabled: false
+
+  fargateInjector:
+    enabled: false
+    logLevel: error
+    certificate:
+      ## commonName is the common name to use in the default signed certificate.
+      ##
+      ## Default value:
+      commonName:
+
+      ## ipAlternativeNames is a list of IP addresses to include as alternate names.
+      ## in the default signed certificate.
+      ##
+      ## Default value: []
+      ipAlternativeNames: []
+
+      ## dnsAlternativeNames is a list of DNS names to include as alternate names
+      ## in the default signed certificate.
+      ##
+      ## Default value: []
+      dnsAlternativeNames: []
+
+      ## lifetime is the lifetime in days of the default signed certificate.
+      ##
+      ## Default value: 3650
+      lifetime: 3650
+
+    ## failurePolicy defines the behavior if an unrecognized error or timeout occurs. Enabling
+    ## this while not tagging kube-system to be ignored can easily cause the cluster to be
+    ## unresponsive.
+    ##
+    ## Default value: Ignore
+    failurePolicy: Ignore
+
+  inventoryCollection:
+    ## Minimum value: 5m
+    ## Maximum value: 1d
+    period: 5m
+
+  k8sMetaCollector:
+    ## grpc authentication settings
+    grpcAuth:
+      ## authentication mode, insecure or tls
+      type: tls
+
+      ## certificate settings
+      certificate:
+        ## lifetime is the lifetime in days of the default signed certificate.
+        ##
+        ## Default value: 3650
+        lifetime: 3650
+
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+  kubeRbacProxy:
+    certificate:
+      ## commonName is the common name to use in the default signed certificate.
+      ##
+      ## Default value:
+      commonName:
+
+      ## ipAlternativeNames is a list of IP addresses to include as alternate names.
+      ## in the default signed certificate.
+      ##
+      ## Default value: []
+      ipAlternativeNames: []
+
+      ## dnsAlternativeNames is a list of DNS names to include as alternate names
+      ## in the default signed certificate.
+      ##
+      ## Default value: []
+      dnsAlternativeNames: []
+
+      ## lifetime is the lifetime in days of the default signed certificate.
+      ##
+      ## Default value: 3650
+      lifetime: 3650
+
+  ## malwareScanning is a section that controls the malware scanning feature.
+  malwareScanning:
+    enabled: false
+    excludedPaths: []
+    scanTimeoutSeconds: 300
+
+    # maximum real-time scan events in scout
+    # Note: increasing this event count may increase memory usage in the Scout DaemonSet
+    maximumEventCount: 10000
+
+    scanner:
+      ## scanner is a section that controls the malware scanner engine.
+      enableScanCache: false
+      scanLog: false
+      port: 50051
+      logLevel: info
+
+      autoscaling:
+        enabled: false
+        minReplicas: 1
+        maxReplicas: 2
+        targetCPUUtilization: 800
+      readinessProbe:
+        tcpSocket:
+          port: 50051
+        initialDelaySeconds: 10
+
+   ## secretScanning is a section that controls the secret scanning feature
+  secretScanning:
+    enabled: false
+
+    ## maxFileSize is the maximum file size in bytes that will be scanned
+    ##
+    ## Default value: 2097152
+    maxFileSize: 2097152 # Bytes
+
+    ## scanTimeoutSeconds is the maximum duration a secret scan job can run before timing out.
+    ##
+    ## Default value: 300
+    scanTimeoutSeconds: 300
+
+  policyOperator:
+    ## reconciliationPeriod is the time interval at which policy operator will reconcile the custom resources
+    ## Minimum value: 5m
+    ## Maximum value: 1h
+    reconciliationPeriod: 5m
+
+    ## policySyncInterval is the time interval at which policy operator will sync the policy config from vision one
+    ## Minimum value: 1m
+    ## Maximum value: 1h
+    policySyncInterval: 5m
+
+    ## clusterPolicyName is the name of the policy that will be reconciled by the policy operator
+    ## Only one policy can be reconciled by the policy operator and applied to the cluster
+    ## Use the name defined here as the name of the cluster policy custom resource
+    ## The policy name will also be used as vision one policy name
+    ##
+    ## Default value: trendmicro-cluster-policy
+    clusterPolicyName: trendmicro-cluster-policy
+
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+    ## enableNetworkPolicyCreation allows policy operator to create the Kubernetes network policy if it doesn't exist.
+    ## The created network policy is used to perform `isolate` mitigation. The created network policy will not be cleaned up automatically.
+    ##
+    ## Default value: true
+    ##
+    enableNetworkPolicyCreation: true
+
+    ## enableRuntimeMitigation allows policy operator to apply runtime mitigation to the pods that violate the policy.
+    ## Mitigation sources can include runtime security, malware scans and continuous evaluation of pod spec.
+    ## Supported mitigation types are: Terminate, Isolate, and IsolateRestore
+    ##
+    ## Default value: true
+    ##
+    enableRuntimeMitigation: true
+
+    ## servicePort is the port that the policy operator will run the http server on to serve the policy config and handle the mitigation requests
+    ##
+    ## Default value: 8070
+    servicePort: 8070
+
+  experimental:
+    ## enable the experimental features. Experimental features are not supported in production environments,
+    ## considered unstable and may be removed or changed in future releases. 
+    enabled: false
+
+spc:
+  ## enable the container security mode for Vision One Sovereign Private Cloud
+  enabled: false
+
+  ## policySyncInterval is the time interval at which policy operator will sync the policy config from vision one
+  ## Minimum value: 10s
+  ## Maximum value: 5m
+  policySyncInterval: 1m
+
+securityContextConstraints:
+  # enable the Security Context Constraints creation in Openshift
+  create: true
+
+serviceAccount:
+  ## enable the service account creation. Each component with specific permission will use individual service account.
+  ## If set to false, the default service account will be used, which might not have sufficient permission and introduce the failure.
+  ##
+  ## Default value: true
+  create: true
+
+  admissionController:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of admissionController template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  oversight:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of oversight template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+    ## Size of the buffer that will receive mitigation requests
+    ##
+    ## Default value: 50
+    mitigationHandlerBufferSize: 50
+
+    ## Security context constraints to add to the service account
+    securityContextConstraints:
+      allowHostDirVolumePlugin: false
+      allowHostIPC: false
+      allowHostNetwork: false
+      allowHostPID: false
+      allowHostPorts: false
+      allowPrivilegedContainer: false
+      allowedCapabilities: []
+      apiVersion: security.openshift.io/v1
+      defaultAddCapabilities: []
+      kind: SecurityContextConstraints
+      priority:
+      readOnlyRootFilesystem: false
+      requiredDropCapabilities: []
+      runAsUser:
+        type: RunAsAny
+      seLinuxContext:
+        type: MustRunAs
+      supplementalGroups:
+        type: RunAsAny
+      seccompProfiles:
+      - '*'
+
+  usage:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of usage template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  scout:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of scout template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  scanManager:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of scanManager template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  scanJob:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of scanJob template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  complianceScanJob:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of complianceScanJob template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  workloadOperator:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of jobManager template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  fargateInjector:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of scout template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  k8sMetaCollector:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of k8sMetaCollector template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+  policyOperator:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of policyOperator template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  malwareScanner:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of malwareScanner template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+  runtimeRuleloader:
+    ## The name of the service account to use.
+    ## If not set and create is true, a name is generated using the fullname of runtimeRuleloader template
+    name: ''
+
+    ## Annotations to add to the service account
+    annotations: {}
+
+rbac:
+  # Create and use rbac resources
+  create: true
+
+networkPolicy:
+  ## enabled the network policy.
+  ##
+  ## Default value: true
+  enabled: true
+  ## k8s-metacollector network policy, default false
+  k8sMetaCollector:
+    enabled: false
+  ## malwareScanner network policy, default false
+  malwareScanner:
+    enabled: false
+
+## securityContext specifies the security contexts that we'll apply to the pods.
+##
+## To use on bottlerocket, set
+## securityContext.scout.scout.allowPrivilegeEscalation=true
+## securityContext.scout.scout.privileged=true
+securityContext:
+  ## enabled is a global flag controlling whether security contexts are included at all in the manifest
+  ## Default value: true
+  enabled: true
+
+  ## default is the default security context that we'll apply at the pod and container level.
+  ## if `securityContext.enabled` is true, the `pod` value will be inserted into the `Deployment` manifest
+  ## as part of the pod template and the `container` value will be inserted at the container level.
+  default:
+    pod:
+      runAsNonRoot: true
+    container:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      privileged: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      # seLinuxOptions: "If unspecified, the container runtime will allocate a random SELinux context for each container": this seems appropriate.
+      runAsUser: 65532 # nonroot user
+  scanner:
+    pod:
+      runAsNonRoot: true
+    target:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+        add: []
+      privileged: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: false
+      runAsUser: 0 #root user
+    init:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      privileged: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 65532 # nonroot user
+  scout:
+    pod:
+      runAsNonRoot: true
+    scout:
+      allowPrivilegeEscalation: true
+      capabilities:
+        drop:
+        - ALL
+        add:
+        - SYS_PTRACE
+        - SYS_ADMIN
+        - DAC_READ_SEARCH
+      privileged: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: false
+      runAsUser: 0
+    downloader:
+      privileged: true
+      readOnlyRootFilesystem: true
+      runAsNonRoot: false
+      runAsUser: 0
+    falco:
+      privileged: true
+      readOnlyRootFilesystem: true
+      runAsNonRoot: false
+      runAsUser: 0
+
+  malwareScanner:
+    pod:
+      runAsNonRoot: false
+    scanner:
+      privileged: false
+      runAsNonRoot: false
+      runAsUser: 0
+
+  runtimeRuleloader:
+    pod:
+      runAsNonRoot: false
+    ruleloader:
+      privileged: false
+      runAsNonRoot: false
+      runAsUser: 0
+
+proxy:
+  ## httpProxy, if set, will be used as the proxy for outbound HTTP traffic.
+  ##
+  ## The value may be either a complete URL, a `http://host[:port]` when using a http proxy, or `socks5://host[:port]` when using a socks proxy
+  ##
+  ## Default value: (none)
+  httpProxy:
+
+  ## httpsProxy, if set, will be used as the proxy for outbound HTTPS traffic.
+  ## If `httpsProxy` is not set, `httpProxy`
+  ## is also checked and will be used if set.
+  ##
+  ## The value may be either a complete URL, a `http://host[:port]` when using a http proxy, or `socks5://host[:port]` when using a socks proxy
+  ##
+  ## Default value: (none)
+  httpsProxy:
+
+  ## noProxy is a comma-separated list of hosts or CIDR blocks that should not be proxied.
+  ##
+  ## The value may be a comma-separated list of hosts or CIDR blocks. Ex: "localhost,127.0.0.0/8"
+  ##
+  ## Default value: (none)
+  noProxy:
+
+  ## username, if set, is the user name to provide to the outbound proxy when making requests.
+  ##
+  ## Default value: (none)
+  username:
+
+  ## password, if set, is the password to provide to the outbound proxy when making requests.
+  ##
+  ## Default value: (none)
+  password:
+
+  ## If set to true, Container Security Controllers will not use a proxy when communicating with the Kubernetes service host
+  ##
+  ## Default value: true
+  excludeKubernetesServiceHost: true
+
+  ## self signed certificates, if set, the self signed certificates will be add the in-cluster component's /etc/ssl/certs/ folder
+  ##
+  ## Default value: (none)
+  selfSignedCertificates:
+    # Mount a single file from the host node into the container
+    # - name: host-file-cert             # Unique volume name
+    #   type: hostPath                   # Use "hostPath" to mount a file or directory from the host
+    #   path: /root/host-path.crt        # Absolute path to the certificate file or directory on the host
+
+    # Mount a specific key from a Kubernetes Secret as a file into the container
+    # - name: secret-cert                # Unique volume name
+    #   type: secret                     # Use "secret" to reference a Kubernetes Secret
+    #   secretName: my-cert-secret       # Name of the Kubernetes Secret
+    #   key: secret.crt                  # Key in the Secret to mount (mounted as /etc/ssl/certs/secret.crt)
+
+    # Mount a specific key from a ConfigMap as a file into the container
+    # - name: config-map-cert            # Unique volume name
+    #   type: configMap                  # Use "configMap" to reference a Kubernetes ConfigMap
+    #   configMapName: my-cert-config    # Name of the Kubernetes ConfigMap
+    #   key: config-map.crt              # Key in the ConfigMap to mount (mounted as /etc/ssl/certs/config-map.crt)
+
+logConfig:
+  ## devel sets the log mode defaults to development mode if set to true
+  ## Development mode defaults encoder=consoleEncoder,logLevel=Debug,stackTraceLevel=Warn)
+  ## Production Mode defaults(encoder=jsonEncoder,logLevel=Info,stackTraceLevel=Error)
+  devel: false
+
+  ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+  ## Overrides the logLevel set for each component
+  ##
+  ## Default value:
+  logLevel:
+
+  ## encoder sets the log encoder. Supported values are json and console
+  ##
+  ## Default value: json
+  encoder: json
+
+  ## stackTraceLevel sets the level above which stacktraces are captured
+  ## Supported values are info, error or panic
+  ##
+  ## Default value: error
+  stacktraceLevel: error
+
+  ## timeEncoding sets the time encoding format
+  ## Supported values are epoch, millis, nano, iso8601, rfc3339 or rfc3339nano
+  ##
+  ## Default value: rfc3339
+  timeEncoding: rfc3339
+
+tlsConfig:
+  ## minTLSVersion is the minimum TLS version that the server will accept.
+  ## Value must match version names from https://golang.org/pkg/crypto/tls/#pkg-constants.
+  ##
+  ## Default value: VersionTLS12
+  minTLSVersion: VersionTLS12
+
+  ## cipherSuites is a list of supported secure go cipher suites for TLS 1.2 and 1.3.
+  ## The list of supported cipher suites can be found at https://golang.org/pkg/crypto/tls/#pkg-constants
+  ##
+  ## Default value: List of secure cipher suites
+  cipherSuites:
+  - TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
+  - TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
+  - TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
+  - TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA
+  - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+  - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+  - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+  - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+  - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+  - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+  - TLS_AES_128_GCM_SHA256
+  - TLS_AES_256_GCM_SHA384
+  - TLS_CHACHA20_POLY1305_SHA256
+
+resources:
+  defaults: {}
+  oversight:
+    requests:
+      cpu: 100m
+      memory: 20Mi
+    limits:
+      cpu: 800m
+      memory: 1Gi
+  usage:
+    requests:
+      cpu: 100m
+      memory: 20Mi
+    limits:
+      cpu: 800m
+      memory: 1Gi
+  scout:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: '1'
+      memory: 1Gi
+  falco:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: '1'
+      memory: 1Gi
+  scanManager:
+    requests:
+      cpu: 100m
+      memory: 20Mi
+    limits:
+      cpu: 800m
+      memory: 1Gi
+  workloadOperator:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: '1'
+      memory: 1Gi
+  scanner:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      ## no cpu limits specified because it can cause cpu throttle
+      memory: 512Mi
+  fargateInjector:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: '1'
+      memory: 512Mi
+  complianceScanner:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      ## no cpu limits specified because it can cause cpu throttle
+      memory: 512Mi
+  k8sMetaCollector:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: '1'
+      memory: 1Gi
+  policyOperator:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: '1'
+      memory: 1Gi
+  malwareScanner:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+    limits:
+      cpu: '1'
+      memory: 2Gi
+
+  runtimeRuleloader:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+nodeSelector:
+  ## nodeSelector if set, ensures pods are only assigned to a particular set of nodes.
+  ## Defaults apply to all pods created by this chart unless overridden by a non default configuration.
+  ## Does not apply to scanner pods. Use inheritNodeSelectorScanner instead.
+  ##
+  ## Type: map[string]string
+  ## Default Value: {}
+  defaults: {}
+
+  ## inheritNodeSelectorScanner if set, will inherit the nodeSelectors from the owner resource of the pod
+  ##  whose images are being scanned to the respective scanner pods.
+  ## By default nodeSelectors are not inherited.
+  ##
+  ## Default Value: false
+  inheritNodeSelectorScanner: false
+
+  ## filterNodeSelectorScanner if set, will only inherit the specified nodeSelectors from the owner resource of the pod
+  ##  whose images are being scanned to the respective scanner pods.
+  ## By default all nodeSelectors are inherited if inheritNodeSelectorScanner is set to true and filterNodeSelectorScanner is not set.
+  ##
+  ## Type: map[string]string
+  ## Default Value: []
+  filterNodeSelectorScanner: {}
+
+tolerations:
+  ## tolerations if set, allows (but does not require) the pods to schedule onto nodes with matching taints.
+  ## Defaults apply to all pods created by this chart unless overridden by a non default configuration.
+  ## Does not apply to scanner pods. Use inheritTolerationsScanner instead.
+  ##
+  ## Type: list of map[string]string
+  ## Default Value: {}
+  defaults: []
+
+  ## inheritTolerationsScanner if set, will inherit the tolerations from the owner resource of the pod
+  ##  whose images are being scanned to the respective scanner pods.
+  ## By default tolerations are not inherited.
+  ##
+  ## Default Value: false
+  inheritTolerationsScanner: false
+
+  ## filterTolerationsScanner if set, will only inherit the specified tolerations from the owner resource of the pod
+  ##  whose images are being scanned to the respective scanner pods.
+  ## By default all tolerations are inherited if inheritTolerationsScanner is set to true and filterTolerationsScanner is not set.
+  ##
+  ## Type: list of map[string]string
+  ## Default Value: []
+  filterTolerationsScanner: []
+
+affinity:
+  ## affinity if set, provides the ability constrain which nodes your pod is eligible to be scheduled on, based on labels.
+  ## Defaults apply to all pods created by this chart unless overridden by a non default configuration.
+  ##
+  ## Default Value: {}
+  defaults: {}
+
+## replicas if set, allows for additional replica counts to be set for specified pods.
+## NOTE: replicas does not apply to scout
+##
+## Default Value: {}
+replicas: {}
+
+## extraLabels is a dictionary of additional labels that will be added to all resources created by this chart.
+##
+## Default Value: {}
+extraLabels: {}
+
+podAnnotations:
+  ## podAnnotations if set, applies additional pod annotations to all pods unless overridden by a non default configuration.
+  ##
+  ## Default Value: {}
+  defaults: {}
+
+priorityClassName:
+  ## podAnnotations if set, applies priority class to all pods unless overridden by a non default configuration.
+  ##
+  ## Default Value: (none)
+  default:
+
+scout:
+  ## If set to true, excludeSameNamespace will add the namespace in which this helm chart is deployed as an excluded namespace.
+  ##
+  ## Default Value: true
+  excludeSameNamespace: true
+
+  falco:
+    ## apiUrl, provide the URL Falco should use to connect to the Kubernetes API.
+    ##
+    ## Default Value: https://$(KUBERNETES_SERVICE_HOST)
+    apiUrl: https://$(KUBERNETES_SERVICE_HOST)
+
+    ## extraArgs, if set will apply additional arguments to falco container
+    ##
+    ## Default Value: []
+    extraArgs: []
+    ## env, if set will apply additional environment variables to the falco container
+    ##
+    ## Default Value: []
+    env: []
+
+    ## extra configs applied to falco container
+    config: {}
+
+    sanitizer_output:
+      ## enabled, determines if the output sanitizer feature is enabled
+      ##
+      ## Default value: false
+      enabled: false
+      ## At least one pattern is required if enabled is true.
+      ##
+      ## Expecting key value pairs whose key is falco output fields and value is the regex pattern to be used for matching parts of the output to be redacted.
+      ##
+      ## example: proc.pcmdline: (?<=--process\s)\s?(\S+)|(?<=--root\s)\s?(\S+)
+      patterns:
+
+    docker:
+      ## Determines if the docker socket is mounted in the falco container.
+      ## Required for docker based runtimes
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling docker based runtimes.
+      socket: /var/run/docker.sock
+
+    cri:
+      ## Determines if the custom cri socket is mounted in the falco container.
+      ## Required for cri based runtimes
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling cri based runtimes.
+      ## Default value: (determined by platform)
+      socket:
+
+    dockershim:
+      ## Determines if the dockershim socket is mounted in the falco container.
+      ## Required for bottlerocket
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling dockershim based runtimes.
+      ## Default value: (determined by platform)
+      socket:
+
+    k0s:
+      ## Determines if the k0s socket is mounted in the falco container.
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling k0s based runtimes.
+      socket:
+
+    k3s:
+      ## Determines if the k3s socket is mounted in the falco container.
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling k3s based runtimes.
+      socket:
+
+    containerd:
+      ## Determines if the containerd socket is mounted in the falco container.
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling containerd based runtimes.
+      socket:
+
+    crio:
+      ## Determines if the crio socket is mounted in the falco container.
+      enabled: true
+
+      ## socket, determines which socket to mount for enabling crio based runtimes.
+      socket:
+
+    ## modernBpf, determine if falco uses ebpf CO-RE if kernel supports.
+    ## If it is false or kernel doesn't support ebpf CO-RE, the ebpf driver will be downloaded from Trend Micro Vision One Container Security service.
+    ## Default value: true
+    modernBpf: true
+
+    ## stdout_enabled sets the status of stdout log output
+    ##
+    ## Default Value: false
+    stdout_enabled: false
+
+    ## syslog_enabled sets the status of syslog output
+    ##
+    ## Default Value: false
+    syslog_enabled: false
+
+    ## least_privileged, determines if falco is running in least privileged mode
+    ##
+    ## Default Value: false
+    least_privileged: false
+
+    ## logLevel sets the log verbosity level for Falco's operational logs. Supported values are "emergency", "alert", "critical",
+    ## "error", "warning", "notice", "info", "debug".
+    ##
+    ## Default value: info
+    logLevel: info
+
+    ## ruleset_tags, used for custom rules to identify what ruleset a rule belongs to
+    ##
+    ## Default Value: []
+    ruleset_tags: []
+
+  scout:
+    ## falcoInternalEvent, determines how to deal with falco internal event
+    ## sysevent: send the internal events as system events to container security backend
+    ## log: log the internal events into scout's log
+    falcoInternalEvent: [log, sysevent]
+
+    ## extraArgs, if set will apply additional arguments to scout container
+    ##
+    ## Default Value: []
+    extraArgs: []
+
+    ## env, if set will apply additional environment variables to the scout container
+    ##
+    ## Default Value: []
+    env: {}
+
+    ## logLevel sets the log verbosity level. Supported values are debug, info, and error
+    ##
+    ## Default value: info
+    logLevel: info
+
+  downloader:
+    ## extraArgs, if set will apply additional arguments to scout container
+    ##
+    ## Default Value: []
+    extraArgs: []
+
+    ## env, if set will apply additional environment variables to the scout container
+    ##
+    ## Default Value: []
+    env: {}
+
+    ## componentType, the type of component to download
+    componentType: falco-ebpf-program
+
+    ## componentDir, the directory where the component to be downloaded
+    componentDir: /var/component
+
+malwareScanner:
+  defaultExcludedPaths:
+  - /proc
+  - /dev
+  - /sys
+  scanWorkerCount: 5
+
+secretScanner:
+  defaultExcludedPaths:
+  - /proc/*
+  - /dev/*
+  - /sys/*
+  - /var/run/secrets/*
+  - /run/secrets/*
+  scanWorkerCount: 5
+
+scanner:
+  imageAnnotations:
+    ## enabled is a global flag controlling whether image annotations are retrieved from the image manifest, the image annotation will be displayed in vulnerability events
+    ## Default value: false
+    enabled: false
+    docker:
+      ## Determines if the docker socket is mounted in the scan-job pod.
+      ## Required for docker based runtimes
+      enabled: true
+      ## socket, determines which socket to mount for enabling docker based runtimes.
+      socket: /var/run/docker.sock
+    cri:
+      ## Determines if the cri (containerd or crio) socket is mounted in the scan-job container.
+      ## Required for cri based runtimes
+      enabled: true
+      ## socket, determines which socket to mount for enabling cri based runtimes.
+      ## Default value: (determined by platform)
+      socket:
+
+runtimeRuleloader:
+  ## logLevel sets the log verbosity level for runtimeRuleloader's logs
+  ## "error", "warning", "notice", "info", "debug".
+  ##
+  ## Default value: info
+  logLevel: info
+
+images:
+  defaults:
+    ## Default registry to pull images from. This can be overridden for
+    ## each image by specifying the registry attribute at the image level.
+    ## If no registry is provided, images will be pulled from your default
+    ## registry (which may be Amazon ECR Public Gallery).
+    ##
+    ## Default value: public.ecr.aws
+    registry: public.ecr.aws
+
+    ## Default project / organization to pull images from. This can be
+    ## overridden for each image by specifying the project attribute at the
+    ## image level.
+    ##
+    ## Default value: trendmicro/container-security
+    project: trendmicro/container-security
+
+    ## Default tag for images to pull. This can be overridden for each image
+    ## by specifying the tag attribute at the image level.
+    tag: 3.1.5
+
+    ## Default pull policy for images. This can be overridden for each image
+    ## by specifying the pullPolicy attribute at the image level.
+    ##
+    ## Default value: IfNotPresent
+    pullPolicy: IfNotPresent
+
+    ## Default secret for pulling images. This can be overridden for each
+    ## image by specifying the imagePullSecret attribute at the image level.
+    ##
+    ## Default value: none
+    # imagePullSecret:
+  admissionController:
+    repository: admission-controller
+    digest: sha256:35d2ba695084bb4886c693e9bed1dee39bcca2d83a2286dd43147055135aa5b4
+
+  oversight:
+    repository: oversight-controller
+    digest: sha256:ffcd6b45fad3d6ec896af0d52f6afe201a4b5152c4d237db2b3f4f1f47347346
+
+  usage:
+    repository: usage-controller
+    digest: sha256:32a736a2df6cff347a96112b9b2c3ae5186fa6130b150cb609512bd1fd38563a
+
+  rbacProxy:
+    repository: rbac-proxy
+    digest: sha256:435f2cc2205e40efd373a31be4e0575f215a87f5b11183937a4856caba67e389
+
+  falco:
+    repository: falco
+    digest: sha256:edfc66fdc4eb1562b74803e2ff75b654e93fbef2362f4e8b271d50234a823614
+
+  scout:
+    repository: scout
+    digest: sha256:54daf61c028ad9cc1c327ec8a7a4c268b27d238a033fea42eda99570b66877f8
+
+  scanManager:
+    repository: scan-manager
+    digest: sha256:3f0b9ee13dc80f23e132940661dbb9580931f6e8a8c31bba9b186e4fb3c84a8d
+
+  scanJob:
+    repository: scan-job
+    digest: sha256:abb9a2907619750dfbf14c5543590af29a7572ec14370fba54cd0c861674797d
+
+  complianceScanJob:
+    repository: compliance-scan-job
+    digest: sha256:0d6c2fa67e220c389e02d8c93ef458f19aee9b022c6913779ccc726d2440f12a
+
+  workloadOperator:
+    repository: workload-operator
+    digest: sha256:52e6f2b958010867a49e1a40ea3d55b04f17081dc0643c39974ba6c50cf6d08e
+
+  fargateInjector:
+    repository: fargate-tool
+    digest: sha256:cfbb2b023c55094e08f45ba721cc980c02954f6f6fdbff00860f3c69e38843a5
+
+  pdig:
+    repository: pdig
+    digest: sha256:2cc3268f9db00d47ae50767cdcb16b1285c95662310332a1d19e2a48de74f391
+
+  k8sMetaCollector:
+    repository: k8s-metacollector
+    digest: sha256:8161e8ef3fbd8a845346ee8be7a897734fa80d3b9e5bfdd2410b1a64a23172bc
+
+  policyOperator:
+    repository: policy-operator
+    digest: sha256:2d14201dedfe653d77f33c8f48b0409dfdaa2b9d05bb7ff1472a11808a13bcf7
+
+  malwareScanner:
+    repository: malware-scanner
+    digest: sha256:caa73c9a051801e705f84049bca9ce99210cb1f9e867dfc6ab45d50f32505020
+
+##
+## Determine whether to use existing secrets in the target namespace rather than
+## specifying in overrides.yaml. Useful if you want to manage secrets on your own, e.g., in argocd.
+##
+## When this is enabled, typically you will need these secrets created in your target namespace.
+## (names may vary depending on your settings):
+##
+## - trendmicro-container-security-auth
+## - trendmicro-container-security-outbound-proxy-credentials
+##
+## You can fill overrides.yaml and use helm install --dry-run to generate these secret's
+## template.
+##
+## After deployment, if you update the secret after deployment, you will need to restart pods of
+## container security to make changes take effect.
+##
+useExistingSecrets:
+  ## containerSecurityAuth, if set to true, will use the existing secret for container security authentication.
+  ## The secret should be named trendmicro-container-security-bootstrap-token in the target namespace if this is enabled.
+  ## The secret should contain base64 encoded Vision One bootstrap token in the bootstrap.token field.
+  ##
+  ## Default value: false
+  containerSecurityAuth: false
+
+  ## outboundProxy, if set to true, will use the existing secret for outbound proxy.
+  ## The secret should be named trendmicro-container-security-outbound-proxy-credentials in the target namespace if this is enabled.
+  ## For secret format, see templates/outbound-proxy.yaml
+  ##
+  ## Default value: false
+  outboundProxy: false
+
+  ## operatorSecrets, if set to true, will create below secrets only during helm install (not for helm upgrades).
+  ## The operatorSecrets will be set to true in Helm deployed as part of the OpenShift Operator.
+  ##
+  ## trendmicro-admission-controller-tls-certificate
+  ## trendmicro-scan-manager-tls-certificate
+  ## trendmicro-fargate-injector-tls-certificate
+  ## trendmicro-kube-rbac-proxy-tls-certificate
+  ## trendmicro-k8s-metacollector-tls-certificate
+  ## 
+  ## Default value: false
+  operatorSecrets: false

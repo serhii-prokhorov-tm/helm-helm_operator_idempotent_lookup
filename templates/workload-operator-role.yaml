@@ -1,0 +1,75 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  creationTimestamp: null
+  name: workload-operator-role
+  labels:
+    {{- include "workloadOperator.labels" . | nindent 4 }}
+rules:
+- apiGroups:
+  - batch
+  - ""
+  - apps
+  - networking.k8s.io
+  resources:
+  - cronjobs
+  - jobs
+  - pods
+  - replicationcontrollers
+  - replicasets
+  - daemonsets
+  - statefulsets
+  - deployments
+  - nodes
+  - services
+  - ingresses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - container-security.trendmicro.com
+  resources:
+  - workloadimages
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: workload-operator-rolebinding
+  labels:
+    {{- include "workloadOperator.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: workload-operator-role
+subjects:
+- kind: ServiceAccount
+  name: {{ include "workloadOperator.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
